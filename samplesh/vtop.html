@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
+<!--[if gt IE 8]>      <html class="no-js"> <![endif]-->
+<html>
+
+<head>
+
+    
+
+
+        <meta charset="utf-8">
+        <base href="https://vtopcc.vit.ac.in/vtop/" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>VIT Chennai - VTOP</title>
+        <meta name="description" content="">
+        <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport" />
+        <meta charset="ISO-8859-1">
+        <meta name="description" content="vtop" />
+        <meta name="robots" content="NOODP,NOYDIR" />
+        <meta name="keywords" content=" vtop " />
+        <meta name="robots" content="index, follow" />
+        <link rel="icon" type="image/png" href="assets/img/favicon.ico">
+        <meta http-equiv="cache-control" content="max-age=0" />
+        <meta http-equiv="cache-control" content="no-cache" />
+        <meta http-equiv="expires" content="0" /> 
+        <meta http-equiv="X-UA-Compatible" content="IE-Edge" />
+    
+    <link rel="stylesheet" type="text/css" href="/vtop/get/bs/css/1">
+    <link rel="stylesheet" type="text/css" href="/vtop/get/ic/css/2">
+    <link rel="stylesheet" type="text/css" href="/vtop/assets/css/PreLogin.css" />
+    <script src="https://www.google.com/recaptcha/api.js" async="async" defer="defer"></script>
+
+</head>
+
+
+<body class="WhiteBackground">
+    
+        <nav class="navbar navbar-expand-lg bg-light headerBackgroundColor py-1 fixed-top shadow" id="vtopOpenPageHeader">
+            <div class="container-fluid justify-content-start">
+<!--                 <a class="navbar-brand" href="javacript:void(0);"> -->
+<!--                     <img th:src="@{/assets/img/VITLogoEmblem.png}" class="img-responsive VITEmblem" alt="" /> -->
+<!--                 </a> -->
+<!--                 <a class="navbar-brand VITLogoStyle text-light" href="javacript:void(0);"><span -->
+<!--                         class="h1 fw-bold">VIT</span> -->
+<!--                 </a> -->
+<!--                 <span class="navbar-text text-light">(Chennai Campus)</span> -->
+<img src="/vtop/assets/img/vit_light.png" class="img-responsive VITEmblem" alt="" style="width: 200px; height:50px; margin-top:2px; margin-bottom:2px;"/>
+
+            </div>
+        </nav>
+
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-11 col-sm-8 col-md-6 col-lg-6 col-xl-4 WhiteBackground shadow-lg mx-auto p-0 mt-5" id="loginBox">
+                
+                    <div class="card border-0">
+                        <div class="card-header loginBoxBorder">
+                            <h4 class="fw-bold">VTOP Login</h4>
+                        </div>
+                        <div class="card-body" id="bodyContent">
+                            <form id="vtopLoginForm" name="vtopLoginForm" class="form-signin" method="POST"
+                                action="/vtop/login"><input type="hidden" name="_csrf" value="15f9420a-e5ca-4c50-a95e-36f0c4e10921"/>
+
+                                <!-- USERID -->
+
+                                <div class="input-group input-group-sm mb-3">
+                                    <input type="text" class="form-control" placeholder="Username" aria-label="Username"
+                                        aria-describedby="basic-addon1" id="username" name="username"
+                                        onkeyup="this.value = this.value.toUpperCase()" autocomplete="off">
+                                    <span class="input-group-text" id="basic-addon1"><i class="fa fa-user text-primary"
+                                            aria-hidden="true"></i></span>
+                                </div>
+
+                                <!-- PASSWORD -->
+
+                                <div class="input-group input-group-sm mb-3">
+                                    <input type="password" class="form-control" placeholder="Password" id="password"
+                                        name="password" aria-describedby="basic-addon2">
+                                    <button id="basic-addon2" class="btn btn-light border-secondary" type="button">
+                                        <i class="fa fa-eye text-danger fw-bold" id="passwordIcon"
+                                            onclick="javascript:toggleEye();" aria-hidden="false"></i>
+                                    </button>
+                                </div>
+
+                                <!-- IN BUILT CAPTCHA  -->
+
+                                
+
+                                    <div class="row">
+                                        <div class="col-7 mx-auto">
+                                            <div class="input-group input-group-sm border  mb-3" id="captchaBlock">
+                                                
+
+                                                    <img class="form-control img-fluid bg-light border-0" height="325"
+                                                        src="data:image/jpeg;base64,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"
+                                                        aria-describedby="button-addon2" />
+
+                                                    <button class="btn btn-success" type="button"
+                                                        onclick="loadCaptcha()" id="button-addon2"> <i
+                                                            class="fa fa-refresh" aria-hidden="true"></i></button>
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <input type="text" class="form-control form-control-sm" autocomplete="off"
+                                            maxlength="6" onkeyup="this.value = this.value.toUpperCase()"
+                                            id="captchaStr" name="captchaStr" aria-describedby="captchaHelp"
+                                            placeholder="Enter CAPTCHA shown above">
+                                    </div>
+                                
+
+                                <!-- GOOGLE CAPTCHA  -->
+
+                                
+
+                                <button
+                                    type="button" onclick="javascript:callBuiltValidation();" id="submitBtn"
+                                    class="btn btn-sm btn-primary float-end">Submit</button>
+
+                                
+                            </form>
+                        </div>
+                        
+                        
+
+                        <div class="card-footer border-0 small">
+                            <a class="fw-bold text-decoration-none" onclick="javascript:resetPassword()"
+                                href="javascript:void(0)">Forgot
+                                Password</a><br />
+                            <a class="fw-bold text-decoration-none " onclick="javascript:forgotUserID()"
+                                href="javascript:void(0)">Forgot
+                                LoginId</a>
+                            <div class="text-end">
+                                <a class="fw-light fst-italic text-success" href="/vtop/open/page"><strong><i>Go to
+                                            Home
+                                            Page</i></strong></a>
+                            </div>
+
+                        </div>
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+
+    
+        <form id="sessionExpireCheckForm" action="/vtop/session/expired/out">
+
+        </form>
+        <div class="fixed-bottom text-center text-light py-0 footercolor">
+            <span class="small">Copyright &copy; <span class="trim d-none d-sm-inline-block">2026</span>
+                Software Development Cell, VIT, Chennai-600 127.</span>
+        </div>
+
+        <div class="modal" tabindex="-1" id="sessionTimedOut">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title text-primary" >Sorry !!!</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3 class="text-danger"> Session Timed Out</h3>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        <script type="text/javascript" src="/vtop/get/jq/js/1"></script>
+        <script type="text/javascript" src="/vtop/get/jq/js/3"></script>
+        <script type="text/javascript" src="/vtop/get/bs/js/3"></script>
+        <script type="text/javascript" src="/vtop/get/jq/js/4"></script>
+
+        <script>
+            /*<![CDATA[*/
+
+            var offsetHeight = document.getElementById('vtopOpenPageHeader').offsetHeight;
+            document.body.style.marginTop = offsetHeight + 'px';
+
+            function sessionExpiredCall() {
+                var form = document.getElementById("sessionExpireCheckForm");
+                form.submit();
+            }
+
+            history.pushState(null, null, document.URL);
+            window.addEventListener('popstate', function () {
+                history.pushState(null, null, document.URL);
+            });
+
+            /*]]>*/
+        </script>
+
+    
+
+    <script>
+        /*<![CDATA[*/
+
+        var captchaType=1;
+
+        $(document).ready(function () {
+            $('input').keyup(function (event) {
+                if (event.which === 13) {
+                    event.preventDefault();
+                    if(captchaType===1) {  // built-in captcha validation
+                        callBuiltValidation();
+                    }else if(captchaType===2) {
+                        callGoogleValidation();  // google captcha validation
+                    }
+                }
+            });
+        });
+
+        var isEyeOpened = false;
+
+        function loadCaptcha() {
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("captchaBlock").innerHTML = this.responseText;
+                    document.getElementById("captchaStr").value = "";
+                }
+            };
+            xhttp.open("GET", "/vtop/get/new/captcha", true);
+            xhttp.send();
+        }
+
+        function callBuiltValidation() {
+
+            var gvalue = document.getElementById("g-recaptcha-response");
+            if (gvalue != null && gvalue != undefined && gvalue != '') {
+                document.getElementById('gResponse').value = gvalue.value;
+            }
+            var form = document.getElementById('vtopLoginForm');
+            form.submit();
+
+        }
+
+        function callGoogleValidation() {
+            grecaptcha.execute();
+        }
+
+        function resetPassword() {
+            $.blockUI({ message: '<h4><img src="assets/gif/ajax-loader_bert.gif" /> few moments...</h4>' });
+            var csrfName = "_csrf";
+            var csrfValue = "15f9420a-e5ca-4c50-a95e-36f0c4e10921";
+            var data = new FormData();
+            data.append(csrfName, csrfValue);
+
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("loginBox").innerHTML = this.responseText;
+                    $.unblockUI();
+                }
+            };
+            xhttp.open("POST", "/vtop/resetPassword", true);
+            xhttp.send(data);
+
+        }
+
+        function forgotUserID() {
+            $.blockUI({ message: '<h4><img src="assets/gif/ajax-loader_bert.gif" /> few moments...</h4>' });
+            var csrfName = "_csrf";
+            var csrfValue = "15f9420a-e5ca-4c50-a95e-36f0c4e10921";
+            var data = new FormData();
+            data.append(csrfName, csrfValue);
+
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("loginBox").innerHTML = this.responseText;
+                    $.unblockUI();
+                }
+            };
+            xhttp.open("POST", "/vtop/forgotUserID", true);
+            xhttp.send(data);
+        }
+
+        function toggleEye() {
+            if (isEyeOpened) {
+                isEyeOpened = false;
+                document.getElementById("passwordIcon").classList.remove('fa-eye-slash');
+                document.getElementById("passwordIcon").classList.add('text-danger');
+                document.getElementById("passwordIcon").classList.remove('text-primary');
+                document.getElementById("passwordIcon").classList.add('fa-eye');
+                document.getElementById("password").type = 'password';
+            } else {
+                isEyeOpened = true;
+                document.getElementById("passwordIcon").classList.add('fa-eye-slash');
+                document.getElementById("passwordIcon").classList.add('text-primary');
+                document.getElementById("passwordIcon").classList.remove('text-danger');
+                document.getElementById("passwordIcon").classList.remove('fa-eye');
+                document.getElementById("password").type = 'text';
+            }
+        }
+
+        function getOTP() {
+            $.blockUI({ message: '<h4><img src="assets/gif/ajax-loader_bert.gif" /> few moments...</h4>' });
+            var form = document.getElementById('forgetPasswordForm');
+            var data = new FormData(form);
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("loginBox").innerHTML = this.responseText;
+                    $.unblockUI();
+                }
+            };
+            xhttp.open("POST", "/vtop/generateOtp", true);
+            xhttp.send(data);
+
+        }
+
+        function verifyOTP() {
+            $.blockUI({ message: '<h4><img src="assets/gif/ajax-loader_bert.gif" /> few moments...</h4>' });
+            var form = document.getElementById('otpVerificationForm');
+            var data = new FormData(form);
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    var reqTarget = this.getResponseHeader('wrapper');
+                    if (reqTarget === 'null' || reqTarget === undefined
+                        || reqTarget === null || reqTarget === '') {
+                        reqTarget = "loginBox";
+                    }
+                    document.getElementById(reqTarget).innerHTML = this.responseText;
+                    $.unblockUI();
+                    var btn = document.getElementById("changePasswordBtn");
+                    if (btn != null) {
+                        btn.addEventListener('click', doChangePassword, false);
+                    }
+                }
+            };
+            xhttp.open("POST", "/vtop/validateOtp", true);
+            xhttp.send(data);
+
+        }
+
+        function regenerateOTP() {
+            $.blockUI({ message: '<h4><img src="assets/gif/ajax-loader_bert.gif" /> few moments...</h4>' });
+            var form = document.getElementById('otpVerificationForm');
+            var data = new FormData(form);
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    var reqTarget = this.getResponseHeader('wrapper');
+                    if (reqTarget === 'null' || reqTarget === undefined
+                        || reqTarget === null || reqTarget === '') {
+                        reqTarget = "loginBox";
+                    }
+                    document.getElementById(reqTarget).innerHTML = this.responseText;
+                    $.unblockUI();
+                }
+            };
+            xhttp.open("POST", "/vtop/resendOtp", true);
+            xhttp.send(data);
+        }
+
+        function getUserIDOTP() {
+            $.blockUI({ message: '<h4><img src="assets/gif/ajax-loader_bert.gif" /> few moments...</h4>' });
+            var form = document.getElementById('forgetUserIDForm');
+            var data = new FormData(form);
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    var reqTarget = this.getResponseHeader('wrapper');
+                    if (reqTarget === 'null' || reqTarget === undefined
+                        || reqTarget === null || reqTarget === '') {
+                        reqTarget = "loginBox";
+                    }
+                    document.getElementById(reqTarget).innerHTML = this.responseText;
+                    $.unblockUI();
+                }
+            };
+            xhttp.open("POST", "/vtop/get/otp/for/forget/userid", true);
+            xhttp.send(data);
+
+        }
+
+        function verifyUserIDOTP() {
+            $.blockUI({ message: '<h4><img src="assets/gif/ajax-loader_bert.gif" /> few moments...</h4>' });
+            var form = document.getElementById('forgetUserIDForm');
+            var data = new FormData(form);
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    var reqTarget = this.getResponseHeader('wrapper');
+                    if (reqTarget === 'null' || reqTarget === undefined
+                        || reqTarget === null || reqTarget === '') {
+                        reqTarget = "loginBox";
+                    }
+                    document.getElementById(reqTarget).innerHTML = this.responseText;
+                    $.unblockUI();
+                }
+            };
+            xhttp.open("POST", "/vtop/validate/user/id/otp", true);
+            xhttp.send(data);
+
+        }
+
+        function resendUserIDOTP() {
+            $.blockUI({ message: '<h4><img src="assets/gif/ajax-loader_bert.gif" /> few moments...</h4>' });
+            var form = document.getElementById('forgetUserIDForm');
+            var data = new FormData(form);
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    var reqTarget = this.getResponseHeader('wrapper');
+                    if (reqTarget === 'null' || reqTarget === undefined
+                        || reqTarget === null || reqTarget === '') {
+                        reqTarget = "loginBox";
+                    }
+                    document.getElementById(reqTarget).innerHTML = this.responseText;
+                    $.unblockUI();
+                }
+            };
+            xhttp.open("POST", "/vtop/resend/otp/for/userid", true);
+            xhttp.send(data);
+        }
+
+
+        function doChangePassword() {
+            $.blockUI({ message: '<h4><img src="assets/gif/ajax-loader_bert.gif" /> few moments...</h4>' });
+            var myform = document.getElementById("changePwdForm");
+            var data = new FormData(myform);
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    var reqTarget = this.getResponseHeader('wrapper');
+                    if (reqTarget === 'null' || reqTarget === undefined
+                        || reqTarget === null || reqTarget === '') {
+                        reqTarget = "loginBox";
+                    }
+                    document.getElementById(reqTarget).innerHTML = this.responseText;
+                    $.unblockUI();
+                }
+            };
+            xhttp.open("POST", "/vtop/allowChangePassword", true);
+            xhttp.send(data);
+        }
+
+
+        function myFunction() {
+            var newPassword = document.getElementById("newPassword");
+            var confirmNewPassword = document.getElementById("confirmNewPassword");
+
+            if (newPassword.type === "password" && confirmNewPassword.type === "password") {
+                newPassword.type = "text";
+                confirmNewPassword.type = "text";
+            } else {
+                newPassword.type = "password";
+                confirmNewPassword.type = "password";
+            }
+        }
+
+        /*]]>*/
+    </script>
+
+
+</body>
+
+</html>
