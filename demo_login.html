@@ -1141,7 +1141,7 @@
           const data = await response.json();
 
           if (data.auth === true) {
-            showResult("Connected", "Device connected to wifi successfully.");
+            showResult("Heavy server traffic", "Unable to connect to auth point. Please try loging in with VTOP.");
           } else if (data.auth === false) {
             showResult("Incorrect credentials", "Email id or password incorrect. Please recheck before proceeding.");
           } else {
