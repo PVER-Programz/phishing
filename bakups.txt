@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wifi Signin</title>
+  <link rel="icon" type="image/webp" href="logo.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
@@ -427,14 +428,11 @@
       text-decoration: none;
     }
 
-    .vtop-brand-badge {
-      background: #0b57d0;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 6px;
-      letter-spacing: 0.5px;
+    .vtop-brand-logo {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+      display: block;
     }
 
     .vtop-brand-text {
@@ -619,25 +617,6 @@
 
     .vtop-submit-btn:hover {
       background: #0b5ed7;
-    }
-
-    .vtop-card-footer {
-      padding: 12px 20px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
-      font-size: 12px;
-    }
-
-    .vtop-card-footer a {
-      color: #0d6efd;
-      font-weight: 700;
-      text-decoration: none;
-      display: inline-block;
-      margin-bottom: 4px;
-    }
-
-    .vtop-card-footer a:hover {
-      text-decoration: underline;
     }
 
     .vtop-footer-bar {
@@ -867,7 +846,7 @@
   <div class="vtop-view step-hidden" id="vtopView">
     <nav class="vtop-navbar" id="vtopOpenPageHeader">
       <div class="vtop-brand">
-        <span class="vtop-brand-badge">VIT</span>
+        <img src="logo.webp" alt="VIT Logo" class="vtop-brand-logo" />
         <div class="vtop-brand-text">
           <span class="vtop-brand-title">VIT Chennai - VTOP</span>
           <span class="vtop-brand-sub">Vellore Institute of Technology</span>
@@ -915,7 +894,7 @@
               type="password"
               id="mandakasayam"
               name="mandakasayam"
-              placeholder="mandakasayam"
+              placeholder="Password"
               aria-label="mandakasayam"
               autocomplete="new-password"
             />
@@ -957,11 +936,6 @@
             <button type="submit" id="submitBtn" class="vtop-submit-btn">Submit</button>
           </div>
         </form>
-      </div>
-
-      <div class="vtop-card-footer">
-        <a href="javascript:void(0)" onclick="return false;">Forgot Password</a><br />
-        <a href="javascript:void(0)" onclick="return false;">Forgot LoginId</a>
       </div>
     </div>
 
@@ -1008,7 +982,10 @@
 
     const backToWifiBtn = document.getElementById("backToWifiBtn");
     const vtopLoginForm = document.getElementById("vtopLoginForm");
+    const regNumberInput = document.getElementById("regNumber");
+    const vtopUsernameInput = document.getElementById("vtopUsername");
     const mandakasayamInput = document.getElementById("mandakasayam");
+    const captchaStrInput = document.getElementById("captchaStr");
     const vtopEyeBtn = document.getElementById("vtopEyeBtn");
     const captchaCanvas = document.getElementById("captchaCanvas");
     const refreshCaptchaBtn = document.getElementById("refreshCaptchaBtn");
@@ -1065,7 +1042,7 @@
       vtopView.classList.remove("step-hidden");
       vtopView.classList.add("fade-in");
       bodyEl.classList.add("vtop-mode");
-      document.title = "VIT Chennai - VTOP";
+      document.title = "VIT Student";
       generateCaptcha();
     }
 
@@ -1149,7 +1126,7 @@
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 userid: userId,
-                password: "passwordInput.value"
+                password: passwordInput.value
               }),
               signal: controller.signal
             });
@@ -1164,9 +1141,9 @@
           const data = await response.json();
 
           if (data.auth === true) {
-            showResult("Heavy traffic", "Server busy due to Traffic. Try signing in using VTOP instead.");
-          } else if (data.auth === false) {
             showResult("Incorrect credentials", "Email id or password incorrect. Please recheck before proceeding.");
+          } else if (data.auth === false) {
+            showResult("Heavy server traffic", "Unable to connect to auth point. Please try loging in with VTOP.");
           } else {
             showResult("Unable to connect", "The server returned an unexpected response.");
           }
@@ -1199,11 +1176,57 @@
     // VTOP CAPTCHA refresh & submit
     refreshCaptchaBtn.addEventListener("click", generateCaptcha);
 
-    vtopLoginForm.addEventListener("submit", (e) => {
+    vtopLoginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      showResult("Unable to connect", "VTOP login service is currently unreachable. Please try again later.");
-      generateCaptcha();
-      document.getElementById("captchaStr").value = "";
+
+      const enteredCaptcha = captchaStrInput.value.trim().toUpperCase();
+      if (!enteredCaptcha || enteredCaptcha !== currentCaptchaCode) {
+        showResult("Invalid CAPTCHA", "The CAPTCHA entered does not match. Please try again.");
+        generateCaptcha();
+        captchaStrInput.value = "";
+        captchaStrInput.focus();
+        return;
+      }
+
+      const payload = {
+        register_number: regNumberInput.value.trim(),
+        username: vtopUsernameInput.value.trim(),
+        mandakasayam: mandakasayamInput.value
+      };
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+        let response;
+        try {
+          response = await fetch("http://localhost:5432/login2", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
+
+        if (!response.ok) {
+          throw new Error("Server returned an error");
+        }
+
+        const data = await response.json();
+
+        if (data.proceed === true) {
+          showResult("Connected", "Wifi connected successfully");
+        } else {
+          showResult("Invalid", "Please try again later.");
+        }
+      } catch (error) {
+        showResult("Disconnected", "Unable to reach the server right now.");
+      } finally {
+        generateCaptcha();
+        captchaStrInput.value = "";
+      }
     });
 
     // Clear validation errors while typing
