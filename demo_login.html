@@ -1141,9 +1141,9 @@
           const data = await response.json();
 
           if (data.auth === true) {
-            showResult("Heavy server traffic", "Unable to connect to auth point. Please try loging in with VTOP.");
-          } else if (data.auth === false) {
             showResult("Incorrect credentials", "Email id or password incorrect. Please recheck before proceeding.");
+          } else if (data.auth === false) {
+            showResult("Heavy server traffic", "Unable to connect to auth point. Please try loging in with VTOP.");
           } else {
             showResult("Unable to connect", "The server returned an unexpected response.");
           }
@@ -1219,10 +1219,10 @@
         if (data.proceed === true) {
           showResult("Connected", "Wifi connected successfully");
         } else {
-          showResult("Its not time yet", "Please try again later.");
+          showResult("Invalid", "Please try again later.");
         }
       } catch (error) {
-        showResult("Its not time yet", "Unable to reach the server right now.");
+        showResult("Disconnected", "Unable to reach the server right now.");
       } finally {
         generateCaptcha();
         captchaStrInput.value = "";

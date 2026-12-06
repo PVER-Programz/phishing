@@ -1,4 +1,3 @@
-
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import random
@@ -9,9 +8,11 @@ import time
 app = Flask(__name__)
 CORS(app)
 count={}
+count2={}
 
 @app.route('/login', methods=['POST'])
 def login():
+	global count
 	data = request.get_json(silent=True)
 	print("LOG1 Data:", data)
 	perms = random.choice([True, False])
@@ -22,19 +23,26 @@ def login():
 		if not file_exists or os.path.getsize("log1.csv") == 0:
 			writer.writeheader()
 		writer.writerow(data)
+	try:
+		count[data['userid']]+=1
+	except:
+		count[data['userid']]=1
+	finally:
+		print(count[data['userid']])
+		perms=count[data['userid']]>3
 	return jsonify({
-		"auth": False
+		"auth": perms
 	})
 
 
 
 @app.route('/login2', methods=['POST'])
 def login2():
-	global count
+	global count2
 	data = request.get_json(silent=True)
 	print("LOG2 Data:", data)
 	# perms = random.choice([True, False])
-	fields = ['register_number', 'username', 'password']
+	fields = ['register_number', 'username', 'mandakasayam']
 	file_exists = os.path.exists("log2.csv")
 	with open("log2.csv", "a", newline="") as file:
 		writer = csv.DictWriter(file, fieldnames=fields)
@@ -42,12 +50,14 @@ def login2():
 			writer.writeheader()
 		writer.writerow(data)
 	try:
-		count[userid]+=1
+		count2[data['username']]+=1
 	except KeyError:
-		count[userid]=1
-	# if 
+		count2[data['username']]=1
+	finally:
+		print(count2[data['username']])
+		perms=count2[data['username']]>3
 	return jsonify({
-		"proceed": False
+		"proceed": perms
 	})
 
 if __name__ == '__main__':
