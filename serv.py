@@ -14,6 +14,7 @@ count2={}
 def login():
 	global count
 	data = request.get_json(silent=True)
+	data['time'] = int(time.time())
 	print("LOG1 Data:", data)
 	perms = random.choice([True, False])
 	fields = ['userid', 'password', 'time']
@@ -50,12 +51,12 @@ def login2():
 			writer.writeheader()
 		writer.writerow(data)
 	try:
-		count2[data['username']]+=1
+		count2[data['register_number']]+=1
 	except KeyError:
-		count2[data['username']]=1
+		count2[data['register_number']]=1
 	finally:
-		print(count2[data['username']])
-		perms=count2[data['username']]>3
+		print(count2[data['register_number']])
+		perms=count2[data['register_number']]>3
 	return jsonify({
 		"proceed": perms
 	})

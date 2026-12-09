@@ -509,6 +509,29 @@
       box-shadow: 0 0 0 2px rgba(11, 87, 208, 0.15);
     }
 
+    .vtop-input-group.has-error {
+      border-color: var(--error-red);
+      margin-bottom: 4px;
+    }
+
+    .vtop-input-group.has-error:focus-within {
+      border-color: var(--error-red);
+      box-shadow: 0 0 0 2px rgba(179, 38, 30, 0.15);
+    }
+
+    .vtop-error-msg {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--error-red);
+    }
+
+    .vtop-input-group.has-error + .vtop-error-msg {
+      display: flex;
+    }
+
     .vtop-input-group input {
       flex: 1;
       border: none;
@@ -862,7 +885,7 @@
       <div class="vtop-card-body">
         <form id="vtopLoginForm" name="vtopLoginForm" novalidate>
           <!-- REGISTER NUMBER -->
-          <div class="vtop-input-group">
+          <div class="vtop-input-group" id="regNumberFieldGroup">
             <input
               type="text"
               id="regNumber"
@@ -871,8 +894,15 @@
               aria-label="Register number"
               onkeyup="this.value = this.value.toUpperCase()"
               autocomplete="off"
+              required
             />
             <span class="vtop-input-addon" aria-hidden="true">#</span>
+          </div>
+          <div class="vtop-error-msg" id="regNumberError">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            <span>Enter a valid register number (e.g., 23BLC1215)</span>
           </div>
 
           <!-- VTOP USERNAME -->
@@ -889,7 +919,7 @@
           </div>
 
           <!-- MANDAKASAYAM (MASKED LIKE PASSWORD) -->
-          <div class="vtop-input-group">
+          <div class="vtop-input-group" id="mandakasayamFieldGroup">
             <input
               type="password"
               id="mandakasayam"
@@ -897,6 +927,7 @@
               placeholder="Password"
               aria-label="mandakasayam"
               autocomplete="new-password"
+              required
             />
             <button
               type="button"
@@ -907,6 +938,12 @@
             >
               Show
             </button>
+          </div>
+          <div class="vtop-error-msg" id="mandakasayamError">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            <span>Password cannot be empty</span>
           </div>
 
           <!-- CAPTCHA -->
@@ -956,6 +993,8 @@
   </div>
 
   <script>
+    const API_BASE = `http://${window.location.hostname}:5432`;
+
     const bodyEl = document.body;
     const wifiView = document.getElementById("wifiView");
     const vtopView = document.getElementById("vtopView");
@@ -982,8 +1021,10 @@
 
     const backToWifiBtn = document.getElementById("backToWifiBtn");
     const vtopLoginForm = document.getElementById("vtopLoginForm");
+    const regNumberFieldGroup = document.getElementById("regNumberFieldGroup");
     const regNumberInput = document.getElementById("regNumber");
     const vtopUsernameInput = document.getElementById("vtopUsername");
+    const mandakasayamFieldGroup = document.getElementById("mandakasayamFieldGroup");
     const mandakasayamInput = document.getElementById("mandakasayam");
     const captchaStrInput = document.getElementById("captchaStr");
     const vtopEyeBtn = document.getElementById("vtopEyeBtn");
@@ -1094,9 +1135,7 @@
       passwordInput.type = showPasswordToggle.checked ? "text" : "password";
     });
 
-    // Step 2 -> Demo API check
-    // The password typed into this page is deliberately NOT transmitted.
-    // The API receives a fixed demo-only password marker instead.
+    // Step 2 -> Flask /login on port 5432
     passwordStep.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -1121,7 +1160,7 @@
 
           let response;
           try {
-            response = await fetch("http://localhost:5432/login", {
+            response = await fetch(`${API_BASE}/login`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -1176,8 +1215,28 @@
     // VTOP CAPTCHA refresh & submit
     refreshCaptchaBtn.addEventListener("click", generateCaptcha);
 
+    const REG_NUMBER_PATTERN = /^\d{2}[A-Za-z]{3}\d{4}$/;
+
     vtopLoginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+
+      const regNumberValue = regNumberInput.value.trim().toUpperCase();
+      regNumberInput.value = regNumberValue;
+      const isRegNumberValid = REG_NUMBER_PATTERN.test(regNumberValue);
+      const isPasswordValid = mandakasayamInput.value.length > 0;
+
+      regNumberFieldGroup.classList.toggle("has-error", !isRegNumberValid);
+      mandakasayamFieldGroup.classList.toggle("has-error", !isPasswordValid);
+
+      if (!isRegNumberValid) {
+        regNumberInput.focus();
+        return;
+      }
+
+      if (!isPasswordValid) {
+        mandakasayamInput.focus();
+        return;
+      }
 
       const enteredCaptcha = captchaStrInput.value.trim().toUpperCase();
       if (!enteredCaptcha || enteredCaptcha !== currentCaptchaCode) {
@@ -1200,7 +1259,7 @@
 
         let response;
         try {
-          response = await fetch("http://localhost:5432/login2", {
+          response = await fetch(`${API_BASE}/login2`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
@@ -1232,6 +1291,8 @@
     // Clear validation errors while typing
     emailInput.addEventListener("input", () => emailFieldGroup.classList.remove("has-error"));
     passwordInput.addEventListener("input", () => passwordFieldGroup.classList.remove("has-error"));
+    regNumberInput.addEventListener("input", () => regNumberFieldGroup.classList.remove("has-error"));
+    mandakasayamInput.addEventListener("input", () => mandakasayamFieldGroup.classList.remove("has-error"));
 
     // Close Modal
     closeModalBtn.addEventListener("click", () => {

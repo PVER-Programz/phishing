@@ -1,0 +1,17 @@
+raspi@raspi:~/fish $ cat /etc/NetworkManager/conf.d/99-unmanage-wlan1.conf
+[keyfile]
+unmanaged-devices=interface-name:wlan1
+raspi@raspi:~/fish $ cat /etc/hostapd/hostapd.conf
+interface=wlan1
+driver=nl80211
+ssid=VIT-AB1
+hw_mode=g
+channel=6
+wmm_enabled=0
+macaddr_acl=0
+auth_algs=1
+ignore_broadcast_ssid=0
+country_code=IN
+raspi@raspi:~/fish $ ls
+demo_login.html  gate.html  log1.csv  log2.csv  logo.webp  portal.py  serv.py  starter.sh
+raspi@raspi:~/fish $

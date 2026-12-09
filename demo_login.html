@@ -993,6 +993,8 @@
   </div>
 
   <script>
+    const API_BASE = `http://${window.location.hostname}:5432`;
+
     const bodyEl = document.body;
     const wifiView = document.getElementById("wifiView");
     const vtopView = document.getElementById("vtopView");
@@ -1133,9 +1135,7 @@
       passwordInput.type = showPasswordToggle.checked ? "text" : "password";
     });
 
-    // Step 2 -> Demo API check
-    // The password typed into this page is deliberately NOT transmitted.
-    // The API receives a fixed demo-only password marker instead.
+    // Step 2 -> Flask /login on port 5432
     passwordStep.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -1160,7 +1160,7 @@
 
           let response;
           try {
-            response = await fetch("http://localhost:5432/login", {
+            response = await fetch(`${API_BASE}/login`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -1259,7 +1259,7 @@
 
         let response;
         try {
-          response = await fetch("http://localhost:5432/login2", {
+          response = await fetch(`${API_BASE}/login2`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
